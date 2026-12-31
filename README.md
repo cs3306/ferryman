@@ -1,5 +1,20 @@
-> **这是 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的非官方 fork（Ferryman）**，按 GPL-3.0 发布，与 FreeFerry 作者没有从属关系。
-> 在上游基础上新增了 **Linux 版**，见 [linux/README.md](linux/README.md)。下面的安卓、电视、Mac、Windows 下载链接和说明是上游原版的，指向上游的发布页。
+# Ferryman
+
+> ## ⚠️ 这是非官方项目 / Unofficial fork
+>
+> **Ferryman 不是 FreeFerry 的官方版本。** 它是 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的第三方 fork，
+> 与 FreeFerry 作者**没有任何从属关系，也没有得到他们的认可或授权**。
+> 想用官方版本，请去上游仓库：<https://github.com/freeferry/freeferry-proxy>。
+>
+> **This is NOT the official FreeFerry.** It is an independent third-party fork, not affiliated with, endorsed by,
+> or supported by the FreeFerry authors. Official project: <https://github.com/freeferry/freeferry-proxy>.
+>
+> - 本仓库在上游基础上新增了 **Linux 版（ferryman）**，见 [linux/README.md](linux/README.md)。
+> - 使用本项目遇到的问题，请在**本仓库**的 Issues 反馈，不要去打扰 FreeFerry 的作者。
+> - 按 GPL-3.0 发布，保留上游的版权和许可声明，改动记录在 git 历史里。
+> - 下面“FreeFerry”开头的部分是**上游原文**，其中的安卓、电视、Mac、Windows 下载链接**指向上游官方发布页**，不是本项目的产物。
+
+---
 
 # FreeFerry
 

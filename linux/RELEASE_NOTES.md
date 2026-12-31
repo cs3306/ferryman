@@ -1,4 +1,4 @@
-基于 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的非官方 Linux 版（GPL-3.0），源码就是本仓库。
+**非官方版本**：基于 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的第三方 Linux 版，与 FreeFerry 作者没有从属关系（GPL-3.0）。源码就是本仓库。
 
 安装：
 

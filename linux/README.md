@@ -1,7 +1,11 @@
 # Ferryman（FreeFerry 的 Linux 版）
 
-> **非官方**。本项目是 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的 fork，按 GPL-3.0 发布，
-> 与 FreeFerry 作者没有从属关系，也没有得到他们的认可。保留原作者的版权和许可声明，上游代码的改动都在 git 历史里。
+> ## ⚠️ 非官方项目 / Unofficial
+>
+> Ferryman **不是 FreeFerry 的官方版本**，是第三方 fork，与 FreeFerry 作者没有从属关系，也没有得到他们的认可。
+> This is an independent third-party fork, not affiliated with or endorsed by the FreeFerry authors.
+> 官方项目：<https://github.com/freeferry/freeferry-proxy>。问题请在本仓库反馈，不要找 FreeFerry 作者。
+> 按 GPL-3.0 发布，保留原作者的版权和许可声明，上游代码的改动都在 git 历史里。
 
 本机常驻程序，带网页界面和命令行。内核是原项目的 Xray-core + mihomo，没有另起炉灶；
 这一版在原项目上多做的事：
