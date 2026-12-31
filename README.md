@@ -8,7 +8,7 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 - **自由**：不用注册账号，用哪家的订阅、连哪个节点，都由你决定。
 - **用爱发电**：不收费，没有广告，不卖节点，也不收集你的数据。
 
-![电脑版](../docs/desktop.webp)
+![电脑版](docs/desktop.webp)
 
 ## 三步用起来
 
@@ -27,7 +27,7 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 
 **第三步：点一下圆球。** 变成绿色的「已连接」就好了，再点一下就断开。
 
-![三步：添加订阅、粘贴链接、已连接](../docs/steps.webp)
+![三步：添加订阅、粘贴链接、已连接](docs/steps.webp)
 
 > FreeFerry 只是客户端，不提供节点和订阅。请使用你自己的订阅，并遵守当地法律。
 
@@ -125,9 +125,9 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 <details>
 <summary><b>看看手机和电视的界面</b></summary>
 
-![手机版](../docs/phone.webp)
+![手机版](docs/phone.webp)
 
-![电视版](../docs/tv.webp)
+![电视版](docs/tv.webp)
 
 </details>
 
@@ -178,8 +178,8 @@ FREEFERRY_JDK_WINDOWS=解开的目录 ./desktop/windows/setup.sh
 
 ## 用到的开源作品
 
-内核以 [Xray-core](https://github.com/XTLS/Xray-core) 为主，TUIC、AnyTLS、ShadowsocksR 由 [mihomo](https://github.com/MetaCubeX/mihomo) 提供。完整清单和许可证见 [NOTICE.md](../NOTICE.md)。
+内核以 [Xray-core](https://github.com/XTLS/Xray-core) 为主，TUIC、AnyTLS、ShadowsocksR 由 [mihomo](https://github.com/MetaCubeX/mihomo) 提供。完整清单和许可证见 [NOTICE.md](NOTICE.md)。
 
 ## 许可证
 
-[GPL-3.0](../LICENSE)
+[GPL-3.0](LICENSE)
