@@ -2,6 +2,7 @@
 # ./build.sh        编安卓用的内核，产物 out/kernel.aar
 # ./build.sh mac    编 Mac 用的内核程序，产物 out/freeferry-core 和 out/freeferry-helper
 # ./build.sh windows  编 Windows 用的内核程序，产物 out/freeferry-core.exe
+# ./build.sh linux    编 Linux 版（本机网页 + 命令行），产物 out/freeferry-linux；GOARCH=arm64 可换架构
 # ./build.sh test   跑测试
 # 都要有 Go。编安卓的还要 JDK、SDK 和 NDK：
 #   go install golang.org/x/mobile/cmd/gomobile@latest && gomobile init
@@ -36,6 +37,7 @@ if [ "$1" = test ]; then exec go test -tags "$tags" -ldflags="$flags" ./...; fi
 mkdir -p "$here/out"
 case $1 in
 mac) export GOOS=darwin GOARCH=arm64; programs="freeferry-core freeferry-helper" ;;
+linux) export GOOS=linux GOARCH=${GOARCH:-amd64}; programs=freeferry-linux ;;
 windows) export GOOS=windows GOARCH=amd64; programs=freeferry-core flags="$flags -H windowsgui" ;;
 *) programs= ;;
 esac

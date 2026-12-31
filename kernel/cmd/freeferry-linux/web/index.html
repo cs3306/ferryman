@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeFerry</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--fg:#1c2127;--card:#fff;--line:#d9dde3;--acc:#1f7a5a;--bad:#c0392b;--mut:#6b7480}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--fg:#e6e9ed;--card:#1d2226;--line:#2f373d;--acc:#3fb68b;--bad:#ef6a5b;--mut:#8b95a0}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mut)}.dot.on{background:var(--acc)}
+button{font:inherit;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.bad{color:var(--bad)}button:disabled{opacity:.5}
+input,select,textarea{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.mut{color:var(--mut);font-size:13px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row>.grow{flex:1 1 220px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:8px;display:none;max-width:90vw}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);width:min(720px,95vw);max-height:90vh}
+dialog::backdrop{background:#0008}.grid{display:grid;grid-template-columns:200px 1fr;gap:6px 10px;align-items:center}
+.grid label{font-size:13px;color:var(--mut);word-break:break-all}.tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut)}
+</style></head><body><main>
+<section><header>
+ <span id="dot" class="dot"></span><strong id="stat">…</strong><span class="mut" id="detail"></span>
+ <span style="flex:1"></span>
+ <button class="pri" id="go">连接</button><button id="off">断开</button>
+</header><div class="mut" id="msg"></div></section>
+
+<section><h2>节点 <span class="mut" id="count"></span></h2>
+ <div class="row" style="margin-bottom:8px"><button id="testAll">测全部延迟</button><button id="newNode">手动添加节点</button><button id="pasteBtn">粘贴导入</button></div>
+ <table><tbody id="nodes"></tbody></table></section>
+
+<section><h2>订阅</h2>
+ <div class="row"><input class="grow" id="subUrl" placeholder="订阅链接（https://…）"><input id="subName" placeholder="名称（可不填）" style="width:150px"><button id="addSub">添加</button><button id="refSub">全部更新</button></div>
+ <table><tbody id="subs"></tbody></table></section>
+
+<section><h2>设置 <span class="mut">留空表示用默认值，灰色字是当前默认值</span></h2>
+ <div class="grid" id="settings"></div>
+ <div style="margin-top:10px"><button class="pri" id="saveSet">保存设置</button> <span class="mut">端口和 DNS 在下次连接时生效</span></div></section>
+<div class="mut" id="ver" style="text-align:center"></div>
+</main>
+<dialog id="dlg"></dialog><div id="toast"></div>
+<script src="app.js"></script></body></html>

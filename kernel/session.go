@@ -35,6 +35,8 @@ type options struct {
 	MTU         int
 	BypassChina bool
 	ProxyPort   int
+	// 空字符串表示用默认值，见 dnsconfig.go。
+	RemoteDNS, DirectDNS, BootstrapDNS string
 }
 
 func NewSession(e Events) *Session { return &Session{events: e} }
@@ -53,6 +55,11 @@ func (s *Session) Start(proxy, optionsJSON string) (err error) {
 	if opts.TunFd >= 0 && (runtime.GOOS != "android" && runtime.GOOS != "darwin" || opts.MTU < 576 || opts.MTU > 65535) {
 		return invalid
 	}
+	dnsCfg, ok := opts.dns()
+	if !ok {
+		return invalid
+	}
+	setDNS(dnsCfg)
 	var release func()
 	if opts.TunFd >= 0 && holdTun != nil {
 		release = holdTun()
@@ -68,7 +75,7 @@ func (s *Session) Start(proxy, optionsJSON string) (err error) {
 			e.Close()
 		}
 	}()
-	if e.routing(opts.BypassChina) != nil || e.addProxy("proxy", proxy) != nil || e.builtin("direct", "freedom", fields{"domainStrategy": "ForceIPv4"}) != nil || e.builtin("dns", "dns", fields{}) != nil {
+	if e.routingWith(opts.BypassChina, dnsCfg) != nil || e.addProxy("proxy", proxy) != nil || e.builtin("direct", "freedom", fields{"domainStrategy": "ForceIPv4"}) != nil || e.builtin("dns", "dns", fields{}) != nil {
 		return invalid
 	}
 	e.AddComponents(e.Inbound)

@@ -23,8 +23,8 @@ func server(address, tag string) *conf.NameServerConfig {
 }
 
 // 节点本身还没连上，不能递归经它查询自己的地址。
-func newBootstrap() *dns.DNS {
-	c, err := (&conf.DNSConfig{QueryStrategy: "UseIPv4", Servers: []*conf.NameServerConfig{server("https+local://223.5.5.5/dns-query", "bootstrap")}}).Build()
+func newBootstrap(address string) *dns.DNS {
+	c, err := (&conf.DNSConfig{QueryStrategy: "UseIPv4", Servers: []*conf.NameServerConfig{server(address, "bootstrap")}}).Build()
 	if err != nil {
 		panic(invalid)
 	}
@@ -35,14 +35,29 @@ func newBootstrap() *dns.DNS {
 	return d
 }
 
-var plainDNS, boundDNS = sync.OnceValue(newBootstrap), sync.OnceValue(newBootstrap)
+// 引导解析器按地址缓存。地址由 DNSSettings.Bootstrap 决定，默认值见 dnsconfig.go。
+var bootstrapCache struct {
+	sync.Mutex
+	plain, bound         *dns.DNS
+	plainAddr, boundAddr string
+}
 
 func bootstrap() *dns.DNS {
+	address := currentDNS().Bootstrap
+	c := &bootstrapCache
+	c.Lock()
+	defer c.Unlock()
 	// 不能复用接管前已经建好的 DoH 连接。
 	if binding() {
-		return boundDNS()
+		if c.bound == nil || c.boundAddr != address {
+			c.bound, c.boundAddr = newBootstrap(address), address
+		}
+		return c.bound
 	}
-	return plainDNS()
+	if c.plain == nil || c.plainAddr != address {
+		c.plain, c.plainAddr = newBootstrap(address), address
+	}
+	return c.plain
 }
 
 type nodeResolver struct{}
@@ -117,7 +132,11 @@ func installResolvers() {
 }
 
 func routes(china bool) (*conf.DNSConfig, *conf.RouterConfig) {
-	remote := server("tcp://1.1.1.1", "dns-remote")
+	return routesWith(china, defaultDNS())
+}
+
+func routesWith(china bool, cfg DNSSettings) (*conf.DNSConfig, *conf.RouterConfig) {
+	remote := server(cfg.Remote, "dns-remote")
 	d := &conf.DNSConfig{Servers: []*conf.NameServerConfig{remote}, QueryStrategy: "UseIPv4", DisableFallbackIfMatch: true}
 	r := &conf.RouterConfig{}
 	add := func(tag, key string, value any) {
@@ -127,7 +146,7 @@ func routes(china bool) (*conf.DNSConfig, *conf.RouterConfig) {
 	// 内置解析器的上游连接不能再被 53 端口规则劫持。
 	add("proxy", "inboundTag", []string{"dns-remote"})
 	if china {
-		local := server("tcp://223.5.5.5", "dns-cn")
+		local := server(cfg.Direct, "dns-cn")
 		local.SkipFallback = true
 		local.Domains = conf.StringList{"geosite:cn"}
 		d.Servers = append(d.Servers, local)
@@ -144,8 +163,10 @@ func routes(china bool) (*conf.DNSConfig, *conf.RouterConfig) {
 	return d, r
 }
 
-func (e *engine) routing(china bool) error {
-	d, r := routes(china)
+func (e *engine) routing(china bool) error { return e.routingWith(china, defaultDNS()) }
+
+func (e *engine) routingWith(china bool, cfg DNSSettings) error {
+	d, r := routesWith(china, cfg)
 	dc, err := d.Build()
 	if err != nil {
 		return err
