@@ -10,6 +10,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/xtls/xray-core/transport/internet/reality"
 )
 
 func delay(parent context.Context, e *engine, tag, raw string, timeout int32) (ms int32, err error) {
@@ -27,6 +29,11 @@ func delay(parent context.Context, e *engine, tag, raw string, timeout int32) (m
 	}
 	ctx, cancel := context.WithTimeout(parent, time.Duration(timeout)*time.Millisecond)
 	defer cancel()
+	r := e.Outbound.GetHandler(tag).(*guarded).reality
+	var nativeRejected atomic.Bool
+	if r != nil {
+		ctx = reality.WithProbe(ctx, &nativeRejected)
+	}
 	tr, closeTransport := transport(ctx, e, tag)
 	defer closeTransport()
 	client := http.Client{Transport: tr, CheckRedirect: redirect}
@@ -39,6 +46,9 @@ func delay(parent context.Context, e *engine, tag, raw string, timeout int32) (m
 		start := time.Now()
 		res, err := client.Do(req)
 		if err != nil {
+			if r != nil && r.legacyOptions == nil && nativeRejected.Load() {
+				break
+			}
 			continue
 		}
 		n, err := io.Copy(io.Discard, io.LimitReader(res.Body, maxBody+1))
@@ -51,8 +61,12 @@ func delay(parent context.Context, e *engine, tag, raw string, timeout int32) (m
 			best = d
 		}
 	}
+	denied := best < 0 && r != nil && r.refused(ctx, nativeRejected.Load())
 	if parent.Err() != nil {
 		return -1, canceled
+	}
+	if denied {
+		return -2, nil
 	}
 	if best < 0 {
 		return -1, unreachable

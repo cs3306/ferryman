@@ -30,7 +30,7 @@ internal class Group(val key: String, val title: String, val note: String?, val 
 internal fun groupsOf(nodes: List<Node>, sources: List<Source>, favorites: Set<String>, find: String, delays: Map<String, Delay>?): List<Group> {
     val places = regionsLike(find)
     val shown = nodes.filter { it.matches(find) || it.region in places }.let { list ->
-        if (delays == null) list else list.sortedBy { when (val d = delays[it.id]) { is Delay.Ms -> d.value; Delay.Timeout -> Int.MAX_VALUE; else -> Int.MAX_VALUE - 1 } }
+        if (delays == null) list else list.sortedBy { when (val d = delays[it.id]) { is Delay.Ms -> d.value; Delay.Timeout, Delay.Refused -> Int.MAX_VALUE; else -> Int.MAX_VALUE - 1 } }
     }
     val bySource = shown.groupBy { it.sourceId }
     val liked = shown.filter { it.id in favorites }
@@ -73,7 +73,7 @@ internal fun Latency(delay: Delay?, tint: Color, big: TextUnit, unit: TextUnit, 
             Txt("${counted(delay.value.toFloat(), 600).roundToInt()}", big, Modifier.alignByBaseline(), ink, 540, spacing = -.036f)
             Txt("ms", unit, Modifier.padding(start = 5.dp).alignByBaseline(), soft)
         }
-        Delay.Timeout -> Txt("超时", big * .86f, color = if (ink == White) Alarm else Color(0xFFB3423A), weight = 500)
+        Delay.Timeout, Delay.Refused -> Txt(if (delay == Delay.Timeout) "超时" else "不可用", big * .86f, color = if (ink == White) Alarm else Color(0xFFB3423A), weight = 500)
         Delay.Testing -> Txt("测试中", unit, color = soft)
         null -> Txt("—", big, color = soft)
     }

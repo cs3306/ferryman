@@ -11,6 +11,9 @@ internal const val PROBE_URL = "https://www.gstatic.com/generate_204"
 /** 上面那个打不开时再试它：线路可能专门回国，也可能是对方站点自己坏了。 */
 internal const val BACKUP_URL = "https://www.baidu.com/robots.txt"
 
+/** 内核的约定：服务端通，但不认这个节点。其余失败是 -1。 */
+internal const val REFUSED = -2
+
 internal class Latencies {
     private class Reading(val ms: Int, val at: Long)
     private val values = mutableMapOf<String, Reading>()
@@ -23,7 +26,13 @@ internal class Latencies {
         values[id] = Reading(ms, now)
     }
 
-    fun result(id: String): Delay? = values[id]?.let { if (it.ms < 0) Delay.Timeout else Delay.Ms(it.ms) }
+    fun result(id: String): Delay? = values[id]?.let {
+        when {
+            it.ms >= 0 -> Delay.Ms(it.ms)
+            it.ms == REFUSED -> Delay.Refused
+            else -> Delay.Timeout
+        }
+    }
 
     fun best(ids: Collection<String>, excluded: Set<String>, now: Long, limit: Int = Int.MAX_VALUE): String? {
         var best: String? = null
@@ -84,11 +93,11 @@ internal class Retries {
     }
 }
 
-internal fun connectionProblem(choice: String?, sources: List<Source>, now: Long): Problem {
+internal fun connectionProblem(choice: String?, sources: List<Source>, now: Long, refused: Boolean = false): Problem {
     val relevant = if (choice == null) sources else sources.filter { choice.startsWith(it.id + ":") }
     return when {
         relevant.isNotEmpty() && relevant.all { it.quota?.exhausted(now) == true } -> Problem.Expired
-        choice != null -> Problem.NodeDown
+        choice != null -> if (refused) Problem.NodeRefused else Problem.NodeDown
         else -> Problem.AllDown
     }
 }
@@ -109,6 +118,7 @@ internal class DelayProbe {
     private var first = PROBE_URL
 
     inline fun measure(query: (String) -> Int): Int {
+        var failure = -1
         for (url in listOf(first, if (first == PROBE_URL) BACKUP_URL else PROBE_URL)) {
             val ms = try {
                 query(url)
@@ -121,8 +131,9 @@ internal class DelayProbe {
                 first = url
                 return ms
             }
+            if (ms == REFUSED) failure = ms
         }
-        return -1
+        return failure
     }
 }
 

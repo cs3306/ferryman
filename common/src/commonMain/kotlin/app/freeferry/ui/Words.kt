@@ -38,6 +38,7 @@ internal fun wordsOf(problem: Problem) = when (problem) {
     Problem.NoApps -> "还没有选择应用"
     Problem.NoNetwork -> "没有网络连接"
     Problem.NodeDown -> "节点无响应"
+    Problem.NodeRefused -> "服务端拒绝了此节点"
     Problem.AllDown -> "所有节点都无响应"
     Problem.NodeRemoved -> "原节点已不在订阅中"
     Problem.NoSystemProxy -> "系统不允许更改代理设置"
@@ -50,7 +51,7 @@ internal fun wordsOf(problem: Problem) = when (problem) {
 internal class Cure(val page: Int, val action: String)
 
 internal fun cureOf(state: FerryState) = when ((state as? FerryState.Broken)?.problem) {
-    Problem.NodeRemoved -> Cure(1, "选择节点")
+    Problem.NodeRemoved, Problem.NodeRefused -> Cure(1, "选择节点")
     Problem.NoApps -> Cure(2, "选择应用")
     Problem.NoTunnel -> Cure(2, "重新开启")
     else -> null

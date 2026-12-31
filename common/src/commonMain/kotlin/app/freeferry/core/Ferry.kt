@@ -96,6 +96,9 @@ sealed interface Delay {
     data object Testing : Delay
     data class Ms(val value: Int) : Delay
     data object Timeout : Delay
+
+    /** 服务端有回应，但不认这个节点。 */
+    data object Refused : Delay
 }
 
 /** 一份订阅，或者一次贴进来的几个节点（那种没有网址，不能更新）。 */
@@ -149,6 +152,7 @@ sealed interface Problem {
     /** 电脑版：增强模式没能接管网络，系统组件不见了或者坏了。 */
     data object NoTunnel : Problem
     data object NodeDown : Problem
+    data object NodeRefused : Problem
     data object AllDown : Problem
     data object NodeRemoved : Problem
     data object Expired : Problem

@@ -59,22 +59,24 @@ internal class Measurements(
         val r = Round(endpoints())
         round = r
         r.job = backend.launch(start = CoroutineStart.UNDISPATCHED) {
-            val pending = r.targets.keys.toMutableSet()
-            results.value = pending.associateWith { Delay.Testing }
+            val pending = r.targets.keys.associateWithTo(mutableMapOf()) { -1 }
+            results.value = pending.mapValues { Delay.Testing }
             try {
                 for (site in listOf(PROBE_URL, BACKUP_URL)) {
                     // 有人通过就说明站点没坏，不必再等一轮
                     if (pending.size < r.targets.size) break
-                    val batch = pending.map { r.targets.getValue(it) }
+                    val batch = pending.keys.map { r.targets.getValue(it) }
                     core.delays(batch, site, parallel()) { id, ms ->
-                        if (id in pending && (ms >= 0 || site == BACKUP_URL || pending.size < r.targets.size)) {
-                            pending.remove(id)
-                            record(id, ms)
-                            if (ms >= 0) r.progress.trySend(Unit)
+                        if (id in pending) {
+                            if (ms >= 0 || site == BACKUP_URL || pending.size < r.targets.size) {
+                                pending.remove(id)
+                                record(id, ms)
+                                if (ms >= 0) r.progress.trySend(Unit)
+                            } else pending[id] = ms
                         }
                     }
                 }
-                for (id in pending) record(id, -1)
+                for ((id, ms) in pending) record(id, ms)
             } finally {
                 if (round === r) {
                     results.value = endpoints().keys.mapNotNull { id -> readings.result(id)?.let { id to it } }.toMap()

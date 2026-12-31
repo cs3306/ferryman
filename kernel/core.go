@@ -193,13 +193,29 @@ func (e *engine) addEntry(cfg fields, makeProxy inbound.CreateProxy) error {
 
 func (e *engine) addExit(tag string, x exit, udp bool) (err error) {
 	defer protect(&err)
-	cfg, create := x.native, nativeProxy
+	g := &guarded{slots: e.slots, udp: udp}
+	cfg := x.native
 	if x.borrowed != nil {
 		cfg = &configpb.OutboundHandlerConfig{}
-		create = func(ctx context.Context, _ *serial.TypedMessage) (proxy.Outbound, proto.Message, error) {
-			parent := ob.FromContext(ctx)
-			return &bridge{x.borrowed, e.DNS, parent.UplinkCounter, parent.DownlinkCounter}, nil, nil
+	}
+	create := func(ctx context.Context, msg *serial.TypedMessage) (proxy.Outbound, proto.Message, error) {
+		parent := ob.FromContext(ctx)
+		var primary proxy.Outbound
+		var config proto.Message
+		var err error
+		if x.borrowed != nil {
+			primary = &bridge{x.borrowed, e.DNS, parent.UplinkCounter, parent.DownlinkCounter}
+		} else {
+			primary, config, err = nativeProxy(ctx, msg)
 		}
+		if err != nil || x.reality == nil {
+			return primary, config, err
+		}
+		g.reality = newRealityExit(x.reality, primary, parent, e.DNS)
+		if g.reality == nil {
+			return nil, nil, invalid
+		}
+		return g.reality, config, nil
 	}
 	cfg.Tag = tag
 	h, err := ob.NewHandler(e.Ctx, cfg, e.Policy, e.Stats, create)
@@ -209,7 +225,8 @@ func (e *engine) addExit(tag string, x exit, udp bool) (err error) {
 		}
 		return err
 	}
-	if err = e.Outbound.AddHandler(e.Ctx, &guarded{h, e.slots, udp}); err != nil {
+	g.Handler = h
+	if err = e.Outbound.AddHandler(e.Ctx, g); err != nil {
 		h.Close()
 	}
 	return err
@@ -229,8 +246,9 @@ func (e *engine) addProxy(tag, raw string) error {
 
 type guarded struct {
 	outbound.Handler
-	slots chan struct{}
-	udp   bool
+	slots   chan struct{}
+	udp     bool
+	reality *realityExit
 }
 
 func (h *guarded) Dispatch(ctx context.Context, l *buf.Link) {

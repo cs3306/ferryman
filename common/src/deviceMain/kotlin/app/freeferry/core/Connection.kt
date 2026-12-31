@@ -120,7 +120,7 @@ internal abstract class Connection(protected val ferry: DeviceFerry) {
             if (session !== core) return@coroutineScope
             health = health.next(core.running(), ms)
             if (health == ProbeState.Reconnect) {
-                failed(id)
+                failed(id, ms)
                 return@coroutineScope
             }
             if (health != ProbeState.Healthy) {
@@ -161,8 +161,8 @@ internal abstract class Connection(protected val ferry: DeviceFerry) {
         }
     }
 
-    private fun failed(id: String) {
-        ferry.tests.record(id, -1)
+    private fun failed(id: String, ms: Int = -1) {
+        ferry.tests.record(id, ms)
         cancelAttempt()
         if (retries.tryAnother(id, ferry.settings.value.choice, ferry.endpoints.keys)) {
             schedule(0)
@@ -193,7 +193,7 @@ internal abstract class Connection(protected val ferry: DeviceFerry) {
             }
             closeTunnel()
             waiting = true
-            ferry.fail(this@Connection, connectionProblem(choice, ferry.sources.value, System.currentTimeMillis()), waiting = true)
+            ferry.fail(this@Connection, connectionProblem(choice, ferry.sources.value, System.currentTimeMillis(), choice?.let(ferry.delays.value::get) == Delay.Refused), waiting = true)
         }
     }
 

@@ -50,3 +50,31 @@
  	}
  }
  
+--- a/transport/internet/reality/reality.go
++++ b/transport/internet/reality/reality.go
+@@ -131,6 +131,12 @@
+ 	return nil
+ }
+ 
++type probeKey struct{}
++
++func WithProbe(ctx context.Context, rejected *atomic.Bool) context.Context {
++	return context.WithValue(ctx, probeKey{}, rejected)
++}
++
+ func UClient(c net.Conn, config *Config, ctx context.Context, dest net.Destination) (net.Conn, error) {
+ 	localAddr := c.LocalAddr().String()
+ 	uConn := &UConn{
+@@ -199,6 +205,12 @@
+ 		fmt.Printf("REALITY localAddr: %v\tuConn.Verified: %v\n", localAddr, uConn.Verified)
+ 	}
+ 	if !uConn.Verified {
++		// 探测只取验证结果，不启动爬虫或等待 spider-x 的返回延时。
++		if rejected, ok := ctx.Value(probeKey{}).(*atomic.Bool); ok {
++			rejected.Store(true)
++			c.Close()
++			return nil, errors.New("REALITY: processed invalid connection")
++		}
+ 		errors.LogError(ctx, "REALITY: received real certificate (potential MITM or redirection)")
+ 		go func() {
+ 			client := &http.Client{

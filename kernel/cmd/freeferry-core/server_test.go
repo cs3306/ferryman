@@ -5,6 +5,7 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,9 +13,11 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -141,6 +144,30 @@ func TestProtocol(t *testing.T) {
 	c.want(`{"error":"invalid","id":10}`)
 	c.send(`{"id":11,"do":"fetch","url":"bad-secret"}`)
 	c.want(`{"error":"unreachable","id":11}`)
+}
+
+var trustCover sync.Once
+
+func TestRealityDelayResponses(t *testing.T) {
+	cover := httptest.NewTLSServer(http.NotFoundHandler())
+	defer cover.Close()
+	trustCover.Do(func() {
+		roots := x509.NewCertPool()
+		roots.AddCert(cover.Certificate())
+		t.Setenv("GODEBUG", os.Getenv("GODEBUG")+",x509usefallbackroots=1")
+		x509.SetFallbackRoots(roots)
+	})
+	proxy := fmt.Sprintf(`{"type":"vless","uuid":"local","server":"127.0.0.1","port":%d,"sni":"example.com","reality-opts":{"public-key":"AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA"}}`, cover.Listener.Addr().(*net.TCPAddr).Port)
+	c := connect(t, &fakeProxy{})
+	c.send(fmt.Sprintf(`{"id":1,"do":"start","port":%d,"proxy":%q}`, cover.Listener.Addr().(*net.TCPAddr).Port, proxy))
+	if !strings.HasPrefix(c.next(), `{"id":1,"ok":`) {
+		t.Fatal("start")
+	}
+	c.send(`{"id":2,"do":"delay","url":"http://127.0.0.1:1/","timeout":2000}`)
+	c.want(`{"id":2,"ok":-2}`)
+	c.send(`{"id":3,"do":"delays","nodes":[{"id":"a","proxy":` + proxy + `}],"url":"http://127.0.0.1:1/","parallel":1,"timeout":2000}`)
+	c.want(`{"id":3,"on":["a",-2]}`)
+	c.want(`{"id":3,"ok":true}`)
 }
 
 func TestFetchCancelAndReorder(t *testing.T) {

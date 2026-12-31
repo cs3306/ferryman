@@ -290,12 +290,6 @@ func nativeConfig(p fields) (fields, bool) {
 		tls := fields{}
 		copyKeys(tls, p, "sni:serverName alpn client-fingerprint:fingerprint fingerprint:pinnedPeerCertSha256")
 		if r := obj(p["reality-opts"]); r != nil {
-			if r["support-x25519mlkem768"] != nil {
-				return nil, false
-			}
-			if tls["fingerprint"] == nil {
-				tls["fingerprint"] = "chrome"
-			}
 			copyKeys(tls, r, "public-key:publicKey short-id:shortId spider-x:spiderX mldsa65-verify:mldsa65Verify")
 			stream["security"], stream["realitySettings"] = "reality", tls
 		} else {

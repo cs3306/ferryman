@@ -3,6 +3,7 @@ package kernel
 import (
 	"encoding/base64"
 	"encoding/hex"
+	"maps"
 	"net/netip"
 	"net/url"
 	"strconv"
@@ -23,6 +24,7 @@ import (
 type exit struct {
 	native   *configpb.OutboundHandlerConfig
 	borrowed C.Proxy
+	reality  fields
 }
 
 const tlsKeys = " sni alpn client-fingerprint fingerprint skip-cert-verify"
@@ -176,6 +178,13 @@ func validate(p fields) bool {
 		return false
 	}
 	keep(p, "name type server port udp "+optionsByType[typ])
+	if p["reality-opts"] != nil {
+		p["client-fingerprint"] = "chrome"
+		// REALITY 自己验身份，这几项对它没有意义。
+		for _, k := range []string{"skip-cert-verify", "alpn", "fingerprint"} {
+			delete(p, k)
+		}
+	}
 	if !stringFields(p, "server sni fingerprint client-fingerprint username flow encryption uuid token cipher "+
 		"plugin network obfs obfs-password obfs-param protocol protocol-param") || !headersOK(p["headers"]) {
 		return false
@@ -243,10 +252,6 @@ func validate(p fields) bool {
 			return false
 		}
 		p["tls"] = true
-		// REALITY 自己验身份，这几项对它没有意义
-		for _, k := range []string{"skip-cert-verify", "alpn", "fingerprint"} {
-			delete(p, k)
-		}
 	}
 	if oneOf(typ, "vless vmess trojan socks5 http") && p["tls"] != true {
 		for k := range strings.FieldsSeq(tlsKeys) {
@@ -509,6 +514,9 @@ func prepare(p fields) (out exit, err error) {
 	if !validate(p) {
 		return out, invalid
 	}
+	if p["reality-opts"] != nil {
+		out.reality = p
+	}
 	if c, ok := nativeConfig(p); ok {
 		out.native, err = buildOutbound(c)
 		if err == nil {
@@ -518,20 +526,42 @@ func prepare(p fields) (out exit, err error) {
 			return exit{}, invalid
 		}
 	}
-	if !canBorrow(p) {
+	out.borrowed = borrow(borrowOptions(p, true))
+	if out.borrowed == nil {
 		return exit{}, invalid
 	}
+	return out, nil
+}
+
+func borrow(options fields) C.Proxy {
+	defer func() { recover() }()
+	if options == nil {
+		return nil
+	}
+	p, err := adapter.ParseProxy(options, proxyOptions...)
+	if err != nil {
+		return nil
+	}
+	return p
+}
+
+func borrowOptions(p fields, mlkem bool) fields {
+	if !canBorrow(p) {
+		return nil
+	}
 	if p["type"] == "ss" && convert.VerifyMethod(str(p["cipher"]), str(p["password"])) != nil {
-		return exit{}, invalid
+		return nil
 	}
 	if fp := str(p["client-fingerprint"]); fp != "" && fp != "none" {
 		if _, ok := mtls.GetFingerprint(fp); !ok {
-			return exit{}, invalid
+			return nil
 		}
 	}
-	options := fields{}
-	for k, v := range p {
-		options[k] = v
+	options := maps.Clone(p)
+	if r := obj(p["reality-opts"]); r != nil {
+		opts := fields{"support-x25519mlkem768": mlkem}
+		copyKeys(opts, r, "public-key short-id")
+		options["reality-opts"] = opts
 	}
 	options["name"] = "proxy"
 	if strconv.IntSize == 32 {
@@ -546,7 +576,7 @@ func prepare(p fields) (out exit, err error) {
 	if p["network"] == "xhttp" {
 		opts, ok := borrowedXHTTP(obj(p["xhttp-opts"]))
 		if !ok {
-			return exit{}, invalid
+			return nil
 		}
 		options["xhttp-opts"] = opts
 	}
@@ -554,11 +584,7 @@ func prepare(p fields) (out exit, err error) {
 		options["servername"] = p["sni"]
 		delete(options, "sni")
 	}
-	out.borrowed, err = adapter.ParseProxy(options, proxyOptions...)
-	if err != nil {
-		return exit{}, invalid
-	}
-	return out, nil
+	return options
 }
 
 func canBorrow(p fields) bool {
@@ -572,7 +598,8 @@ func canBorrow(p fields) bool {
 	if p["network"] == "xhttp" && typ != "vless" || p["flow"] == "xtls-rprx-vision-udp443" || typ == "trojan" && oneOf(str(p["network"]), "http h2") {
 		return false
 	}
-	if r := obj(p["reality-opts"]); r != nil && !only(r, "public-key short-id support-x25519mlkem768") {
+	// mihomo 的 ws 不走 REALITY，会把节点身份发给伪装网站。
+	if r := obj(p["reality-opts"]); r != nil && (p["network"] == "ws" || !only(r, "public-key short-id spider-x support-x25519mlkem768")) {
 		return false
 	}
 	if g := obj(p["grpc-opts"]); g != nil && (g["mode"] == "multi" || g["authority"] != nil) {

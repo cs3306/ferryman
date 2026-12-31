@@ -23,6 +23,8 @@ class SelectionTest {
         readings.retain(setOf("d"))
         assertNull(readings.result("b"))
         assertEquals(Delay.Timeout, readings.result("d"))
+        readings.record("d", REFUSED, 10)
+        assertEquals(Delay.Refused, readings.result("d"))
     }
 
     @Test fun manualFailureNeverFallsThroughToOtherSources() {
@@ -66,6 +68,8 @@ class SelectionTest {
         fun source(id: String, quota: Quota?) = Source(id, "测试", true, 1, 0, quota, 0, false, null)
         val sources = listOf(source("a", Quota(0, 42, 120)), source("b", Quota(21, 21, null)))
         assertEquals(Problem.NodeDown, connectionProblem("a:id", sources, 119))
+        assertEquals(Problem.NodeRefused, connectionProblem("a:id", sources, 119, refused = true))
+        assertEquals(Problem.Expired, connectionProblem("b:id", sources, 119, refused = true))
         assertEquals(Problem.Expired, connectionProblem("b:id", sources, 119))
         assertEquals(Problem.AllDown, connectionProblem(null, sources, 119))
         assertEquals(Problem.Expired, connectionProblem(null, sources, 120))
@@ -79,6 +83,10 @@ class SelectionTest {
         assertEquals(0, probe.measure { seen += it; 0 })
         assertEquals(listOf(BACKUP_URL), seen)
         assertEquals(-1, probe.measure { -1 })
+        seen.clear()
+        assertEquals(REFUSED, probe.measure { seen += it; REFUSED })
+        assertEquals(2, seen.size)
+        assertEquals(9, probe.measure { if (it == PROBE_URL) REFUSED else 9 })
         assertFailsWith<CancellationException> { probe.measure { throw CancellationException() } }
     }
 

@@ -18,6 +18,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import org.json.JSONArray
 import org.json.JSONObject
 
 internal val testKey = SecretKeySpec(ByteArray(32) { 7 }, "AES")
@@ -358,20 +359,35 @@ class DesktopFerryTest {
     @Test fun exhaustedRetriesRefreshOnceThenReleaseProxy() = connected({
         FakeCore {
             val fail = it.getString("do") == "delay" && calls("start").size > 1 && calls("stop").isEmpty()
-            if (fail) reply(it, -1)
+            if (fail) reply(it, REFUSED)
             fail
         }
     }) { pipe ->
         until { state.value is FerryState.Open }
         choose(nodes.value.last().id)
         until(22_000) { state.value is FerryState.Broken && pipe.calls("stop").isNotEmpty() }
-        assertEquals(FerryState.Broken(Problem.NodeDown), state.value)
+        assertEquals(FerryState.Broken(Problem.NodeRefused), state.value)
         assertEquals(2, pipe.calls("fetch").size)
         assertEquals(listOf("off", "stop"), pipe.controls().takeLast(2))
         assertEquals(1, pipe.controls().count { it == "off" })
         // 失败后改选一个能用的，不用再点连接
         choose(nodes.value.first().id)
         until { state.value is FerryState.Open }
+    }
+
+    @Test fun refusedNodesAreNotTimeouts() = withDesktop({
+        FakeCore {
+            val batch = it.getString("do") == "delays"
+            if (batch) {
+                for ((i, ms) in listOf(REFUSED, -1).withIndex()) reply(it, JSONArray().put(it.getJSONArray("nodes").getJSONObject(i).getString("id")).put(ms), "on")
+                reply(it, true)
+            }
+            batch
+        }
+    }) {
+        assertIs<AddResult.Added>(add("https://example.test/sub"))
+        testDelays()
+        assertEquals(listOf(Delay.Refused, Delay.Timeout), nodes.value.map { delays.value[it.id] })
     }
 
     @Test fun shutdownPersistsLastSample() = fixture { home ->

@@ -54,9 +54,16 @@ func TestSocketControls(t *testing.T) {
 		_, err = fallbackResolver().Dial(ctx, kind, address)
 		expect(kind, err)
 	}
+	dest, err := xnet.ParseDestination("tcp:" + address)
+	check(t, err)
+	r := &realityExit{dest: dest}
+	if r.probe(ctx) != unknown || len(seen) != 1 || !strings.HasPrefix(seen[0], "tcp") {
+		t.Fatal("Reality socket bypass")
+	}
+	seen = nil
 	tr, closeTransport := transport(ctx, nil, "")
 	defer closeTransport()
-	_, err := tr.DialContext(ctx, "tcp", address)
+	_, err = tr.DialContext(ctx, "tcp", address)
 	expect("tcp", err)
 	x, err := prepare(fields{"type": "ssr", "server": "127.0.0.1", "port": 12345, "cipher": "aes-256-cfb", "password": "pw", "obfs": "plain", "protocol": "origin"})
 	check(t, err)

@@ -55,7 +55,7 @@ private val NODES = listOf(
     Triple("香港 01", "HK", 38), Triple("香港 02", "HK", 45), Triple("台湾 01", "TW", 42), Triple("日本 01", "JP", 56), Triple("日本 02", "JP", 61),
     Triple("新加坡 01", "SG", 68), Triple("韩国 01", "KR", 74), Triple("美国 西部", "US", 142), Triple("英国 01", "GB", 206), Triple("德国 01", "DE", 0),
 ).mapIndexed { i, (name, region, _) -> Node("n$i", if (i < 8) "s1" else "s2", name, region, "VLESS") } + Node("n10", "s2", "未知节点", null, "AnyTLS")
-private val DELAYS = mapOf(0 to 38, 1 to 45, 2 to 42, 3 to 56, 4 to 61, 5 to 68, 6 to 74, 7 to 142, 8 to 206).entries.associate { (i, ms) -> "n$i" to Delay.Ms(ms) } + ("n9" to Delay.Timeout)
+private val DELAYS = mapOf(0 to 38, 1 to 45, 2 to 42, 3 to 56, 4 to 61, 5 to 68, 6 to 74, 7 to 142, 8 to 206).entries.associate { (i, ms) -> "n$i" to Delay.Ms(ms) } + ("n9" to Delay.Refused)
 private val DOWN = listOf(17, 19, 18, 24, 23, 31, 49, 61, 64, 72, 69, 57, 55, 45, 27, 19, 20, 33, 39, 37, 43, 72, 80, 93, 88, 81, 83, 74, 67, 76)
 private val SPEEDS = List(60) { i -> val d = (DOWN[i / 2] + DOWN[minOf((i + 1) / 2, 29)]) / 2; Speed(d * 58_000L, (d % 23 + 6) * 9_000L) }
 
@@ -142,14 +142,14 @@ private fun shots(): List<Shot> {
     /** 遥控器：u 上 d 下 l 左 r 右 o 确认。 */
     fun tv(name: String, host: Host, keys: String = "") = Shot(name, 960, 540, 2f, host, keys = keys) { TvApp(it) }
     return listOf(
-        tv("v1-on", host(open)), tv("v1-card", host(open), "r"), tv("v1-start", host(FerryState.Closed, false)), tv("v1-fail", host(FerryState.Broken(Problem.AllDown))),
+        tv("v1-on", host(open)), tv("v1-card", host(open), "r"), tv("v1-start", host(FerryState.Closed, false)), tv("v1-fail", host(FerryState.Broken(Problem.NodeRefused))),
         tv("v2-nodes", host(open), "urdddd"), tv("v2-menu", host(open), "ur"), tv("v3-route", host(open), "urrdrr"),
         tv("v4-settings", host(open), "urrrd"), tv("v4-band", host(open, band = Band.Done("n0", 312.4f)), "urrrdr"), tv("v4-manage", host(open), "urrrdo"),
         tv("v4-about", host(open), "urrrdddddo"), tv("v5-add", host(FerryState.Closed, false), "o"), tv("v5-type", host(FerryState.Closed, false), "oo"),
         phone("p1-start", host(FerryState.Closed, false)),
         phone("p2-add", host(FerryState.Closed, false), 196f to 590f),
         phone("p3-on", host(open)), phone("p3-off", host(FerryState.Closed)), phone("p3-wait", host(FerryState.Opening)),
-        phone("p3-retry", host(FerryState.Retrying(2))), phone("p3-fail", host(FerryState.Broken(Problem.NodeDown))),
+        phone("p3-retry", host(FerryState.Retrying(2))), phone("p3-fail", host(FerryState.Broken(Problem.NodeRefused))),
         phone("p4-nodes", host(open), tab(1)), phone("p5-route", host(open), tab(2)), phone("p5-route-all", host(open, mode = AppMode.All), tab(2)),
         phone("p6-settings", host(open), tab(3)), phone("p6-manage", host(open), tab(3), 150f to 100f),
         phone("p7-import", host(open).apply { request = ImportRequest("https://example.com/sub?token=x", null) }),
@@ -158,7 +158,7 @@ private fun shots(): List<Shot> {
         Shot("p9-small", 360, 640, 2f, host(open), content = touch),
         pad("t1-on", host(open)), pad("t1-start", host(FerryState.Closed, false)), pad("t2-nodes", host(open), wideTab(1)), pad("t3-route", host(open), wideTab(2)),
         pad("t4-settings", host(open), wideTab(3)), pad("t5-add", host(FerryState.Closed, false), 920f to 460f),
-        mac("m1-on"), mac("m1-off", FerryState.Closed), mac("m1-wait", FerryState.Opening), mac("m1-fail", FerryState.Broken(Problem.AllDown)), mac("m1-start", FerryState.Closed, false),
+        mac("m1-on"), mac("m1-off", FerryState.Closed), mac("m1-wait", FerryState.Opening), mac("m1-fail", FerryState.Broken(Problem.NodeRefused)), mac("m1-start", FerryState.Closed, false),
         mac("m1-small", w = 900, h = 600), mac("m1-big", w = 1680, h = 1000), mac("m1-fold", side = false),
         mac("m2-nodes", page = 1), mac("m3-route", page = 2), mac("m4-settings", page = 3), mac("m5-add", FerryState.Closed, false, taps = arrayOf(850f to 400f)), mac("m6-manage", taps = arrayOf(80f to 610f)),
         mac("w1-on", lights = 17.dp), mac("w1-fold", side = false, lights = 17.dp), mac("w3-route", page = 2, lights = 17.dp),
