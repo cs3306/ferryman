@@ -2,6 +2,8 @@
 
 **开源、自由、用爱发电的代理客户端。让更多的人连接到世界。**
 
+网站：**[freeferry.github.io](https://freeferry.github.io)**
+
 FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，我们希望每个人都能方便地上船，不用花钱，也不用懂技术。
 
 - **开源**：全部代码都在这里，谁都可以查看、修改、自己编译。
@@ -16,10 +18,10 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 
 | 你的设备 | 点这里下载 | 系统要求 |
 |---|---|---|
-| 安卓手机、平板 | [**下载安卓版**](https://github.com/freeferry/freeferry/releases/download/v1.0.0/FreeFerry-1.0.0-android.apk) | 64 位，安卓 8.0 以上 |
-| 安卓电视、电视盒子、Fire TV | [**下载电视版**](https://github.com/freeferry/freeferry/releases/download/v1.0.0/FreeFerry-1.0.0-tv.apk) | 安卓 8.0 以上 |
-| Mac | [**下载 Mac 版**](https://github.com/freeferry/freeferry/releases/download/v1.0.0/FreeFerry-1.0.0-mac-arm64.dmg) | Apple 芯片，macOS 12 以上 |
-| Windows 电脑 | [**下载 Windows 版**](https://github.com/freeferry/freeferry/releases/download/v1.0.0/FreeFerry-1.0.0-windows-x64.exe) | 64 位，Windows 10 1809 以上 |
+| 安卓手机、平板 | [**下载安卓版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.0/FreeFerry-1.0.0-android.apk) | 64 位，安卓 8.0 以上 |
+| 安卓电视、电视盒子、Fire TV | [**下载电视版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.0/FreeFerry-1.0.0-tv.apk) | 安卓 8.0 以上 |
+| Mac | [**下载 Mac 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.0/FreeFerry-1.0.0-mac-arm64.dmg) | Apple 芯片，macOS 12 以上 |
+| Windows 电脑 | [**下载 Windows 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.0/FreeFerry-1.0.0-windows-x64.exe) | 64 位，Windows 10 1809 以上 |
 
 安装时系统弹了提示，不知道怎么点？看下面的[安装说明](#安装说明)。
 
@@ -47,7 +49,7 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 
 1. 在电视的应用商店里安装 Downloader。
 2. 允许它安装应用。Fire TV 在「设置」的「我的 Fire TV」里，打开「开发者选项」的「安装未知应用」，选 Downloader。没看到「开发者选项」，就在旁边的「关于」里连按七下设备名。
-3. 在 Downloader 里输入 `github.com/freeferry/freeferry/releases`，下载名字里带 `tv` 的文件并安装。
+3. 在 Downloader 里输入 `freeferry.github.io`，点「下载电视版」，下载完选安装。
 4. 打开 FreeFerry，选「添加订阅」，电视上会出现二维码。手机连同一个 Wi-Fi，扫码后在网页里粘贴订阅链接，点「发送」就好，不用拿遥控器打字。
 
 </details>
@@ -109,7 +111,7 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 现在没有。
 
 **遇到问题去哪里说？**<br>
-在 [Issues](https://github.com/freeferry/freeferry/issues) 里告诉我们。截图前请遮住订阅链接和节点地址。
+在 [Issues](https://github.com/freeferry/freeferry-proxy/issues) 里告诉我们。截图前请遮住订阅链接和节点地址。
 
 ## 能做什么
 
