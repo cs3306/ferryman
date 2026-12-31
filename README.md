@@ -18,10 +18,10 @@ FreeFerry 是一条自由的渡船。互联网本来就该通向整个世界，�
 
 | 你的设备 | 点这里下载 | 系统要求 |
 |---|---|---|
-| 安卓手机、平板 | [**下载安卓版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.1/FreeFerry-1.0.1-android.apk) | 64 位，安卓 8.0 以上 |
-| 安卓电视、电视盒子、Fire TV | [**下载电视版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.1/FreeFerry-1.0.1-tv.apk) | 安卓 8.0 以上 |
-| Mac | [**下载 Mac 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.1/FreeFerry-1.0.1-mac-arm64.dmg) | Apple 芯片，macOS 12 以上 |
-| Windows 电脑 | [**下载 Windows 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.1/FreeFerry-1.0.1-windows-x64.exe) | 64 位，Windows 10 1809 以上 |
+| 安卓手机、平板 | [**下载安卓版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.2/FreeFerry-1.0.2-android.apk) | 64 位，安卓 8.0 以上 |
+| 安卓电视、电视盒子、Fire TV | [**下载电视版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.2/FreeFerry-1.0.2-tv.apk) | 安卓 8.0 以上 |
+| Mac | [**下载 Mac 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.2/FreeFerry-1.0.2-mac-arm64.dmg) | Apple 芯片，macOS 12 以上 |
+| Windows 电脑 | [**下载 Windows 版**](https://github.com/freeferry/freeferry-proxy/releases/download/v1.0.2/FreeFerry-1.0.2-windows-x64.exe) | 64 位，Windows 10 1809 以上 |
 
 安装时系统弹了提示，不知道怎么点？看下面的[安装说明](#安装说明)。
 
