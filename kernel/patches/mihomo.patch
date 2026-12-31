@@ -1,0 +1,150 @@
+--- a/adapter/outbound/tuic.go
++++ b/adapter/outbound/tuic.go
+@@ -6,6 +6,7 @@
+ 	"math"
+ 	"net"
+ 	"strconv"
++	"sync"
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/component/ca"
+@@ -25,6 +26,8 @@
+ 	*Base
+ 	option *TuicOption
+ 	client *tuic.PoolClient
++	mu     sync.Mutex
++	conns  map[*quic.Conn]struct{}
+ 
+ 	quicConfig *quic.Config
+ 	tlsConfig  *tls.Config
+@@ -123,9 +126,34 @@
+ 		return nil, err
+ 	}
+ 	common.SetCongestionController(quicConn, t.option.CongestionController, t.option.CWND, t.option.BBRProfile)
++	t.mu.Lock()
++	if t.conns == nil {
++		t.mu.Unlock()
++		_ = quicConn.CloseWithError(0, "")
++		return nil, net.ErrClosed
++	}
++	t.conns[quicConn] = struct{}{}
++	t.mu.Unlock()
++	context.AfterFunc(quicConn.Context(), func() {
++		t.mu.Lock()
++		delete(t.conns, quicConn)
++		t.mu.Unlock()
++	})
+ 	return quicConn, nil
+ }
+ 
++// 池中最后一条流结束后仍会保留连接，退出会话时主动关闭。
++func (t *Tuic) Close() error {
++	t.mu.Lock()
++	conns := t.conns
++	t.conns = nil
++	t.mu.Unlock()
++	for c := range conns {
++		_ = c.CloseWithError(0, "")
++	}
++	return nil
++}
++
+ // ProxyInfo implements C.ProxyAdapter
+ func (t *Tuic) ProxyInfo() C.ProxyInfo {
+ 	info := t.Base.ProxyInfo()
+@@ -246,6 +274,7 @@
+ 	}
+ 
+ 	t := &Tuic{
++		conns: make(map[*quic.Conn]struct{}),
+ 		Base: NewBase(BaseOption{
+ 			Name:         option.Name,
+ 			Addr:         addr,
+--- a/transport/tuic/v4/packet.go
++++ b/transport/tuic/v4/packet.go
+@@ -27,12 +27,12 @@
+ 
+ 	closeOnce sync.Once
+ 	closeErr  error
+-	closed    bool
++	closed    atomic.Bool
+ }
+ 
+ func (q *quicStreamPacketConn) Close() error {
+ 	q.closeOnce.Do(func() {
+-		q.closed = true
++		q.closed.Store(true)
+ 		q.closeErr = q.close()
+ 	})
+ 	return q.closeErr
+@@ -49,7 +49,6 @@
+ 	}
+ 	if q.inputConn != nil {
+ 		_ = q.inputConn.Close()
+-		q.inputConn = nil
+ 
+ 		buf := pool.GetBuffer()
+ 		defer pool.PutBuffer(buf)
+@@ -125,7 +124,7 @@
+ 	if q.udpRelayMode != types.QUIC && len(p) > q.maxUdpRelayPacketSize {
+ 		return 0, &quic.DatagramTooLargeError{MaxDatagramPayloadSize: int64(q.maxUdpRelayPacketSize)}
+ 	}
+-	if q.closed {
++	if q.closed.Load() {
+ 		return 0, net.ErrClosed
+ 	}
+ 	if q.writeClosed != nil && q.writeClosed.Load() {
+--- a/transport/tuic/v5/packet.go
++++ b/transport/tuic/v5/packet.go
+@@ -29,14 +29,14 @@
+ 
+ 	closeOnce sync.Once
+ 	closeErr  error
+-	closed    bool
++	closed    atomic.Bool
+ 
+ 	deFragger
+ }
+ 
+ func (q *quicStreamPacketConn) Close() error {
+ 	q.closeOnce.Do(func() {
+-		q.closed = true
++		q.closed.Store(true)
+ 		q.closeErr = q.close()
+ 	})
+ 	return q.closeErr
+@@ -53,7 +53,6 @@
+ 	}
+ 	if q.inputConn != nil {
+ 		_ = q.inputConn.Close()
+-		q.inputConn = nil
+ 
+ 		buf := pool.GetBuffer()
+ 		defer pool.PutBuffer(buf)
+@@ -96,7 +95,7 @@
+ }
+ 
+ func (q *quicStreamPacketConn) ReadFrom(p []byte) (n int, addr net.Addr, err error) {
+-	if inputConn := q.inputConn; inputConn != nil { // copy inputConn avoid be nil in for loop
++	if inputConn := q.inputConn; inputConn != nil {
+ 		for {
+ 			var packet Packet
+ 			packet, err = ReadPacket(inputConn)
+@@ -116,7 +115,7 @@
+ }
+ 
+ func (q *quicStreamPacketConn) WaitReadFrom() (data []byte, put func(), addr net.Addr, err error) {
+-	if inputConn := q.inputConn; inputConn != nil { // copy inputConn avoid be nil in for loop
++	if inputConn := q.inputConn; inputConn != nil {
+ 		for {
+ 			var packet Packet
+ 			packet, err = ReadPacket(inputConn)
+@@ -139,7 +138,7 @@
+ 	if len(p) > 0xffff { // uint16 max
+ 		return 0, &quic.DatagramTooLargeError{MaxDatagramPayloadSize: 0xffff}
+ 	}
+-	if q.closed {
++	if q.closed.Load() {
+ 		return 0, net.ErrClosed
+ 	}
+ 	if q.writeClosed != nil && q.writeClosed.Load() {

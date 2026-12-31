@@ -1,0 +1,28 @@
+--- a/limits.go
++++ b/limits.go
+@@ -0,0 +1,25 @@
++package yaml
++
++// 在构造语法树前检查事件，防止深递归和大量小对象。别名展开由解码器自己的比例限制管。
++func CheckLimits(in []byte, depth, events int) (err error) {
++	defer handleErr(&err)
++	p := newParser(in)
++	defer p.destroy()
++	for ; events > 0; events-- {
++		event := p.peek()
++		switch event {
++		case yaml_STREAM_END_EVENT:
++			return nil
++		case yaml_SEQUENCE_START_EVENT, yaml_MAPPING_START_EVENT:
++			depth--
++			if depth < 0 {
++				failf("too deep")
++			}
++		case yaml_SEQUENCE_END_EVENT, yaml_MAPPING_END_EVENT:
++			depth++
++		}
++		p.expect(event)
++	}
++	failf("too many events")
++	return nil
++}

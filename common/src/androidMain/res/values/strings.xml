@@ -1,0 +1,11 @@
+<resources>
+    <string name="ferry_name">FreeFerry</string>
+    <string name="ferry_channel">VPN 连接</string>
+    <string name="ferry_disconnect">断开</string>
+    <string name="ferry_closed">未连接</string>
+    <string name="ferry_opening">正在连接</string>
+    <string name="ferry_open">已连接</string>
+    <string name="ferry_retry">正在重连（第 %1$d 次，共 3 次）</string>
+    <string name="ferry_broken">连接失败</string>
+    <string name="ferry_speed">%1$s · ↓ %2$.1f MB/s ↑ %3$.1f MB/s</string>
+</resources>

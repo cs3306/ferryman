@@ -1,0 +1,32 @@
+<key>CFBundleURLTypes</key>
+<array><dict>
+  <key>CFBundleURLName</key><string>app.freeferry.import</string>
+  <key>CFBundleTypeRole</key><string>Viewer</string>
+  <key>CFBundleURLSchemes</key><array>
+    <string>freeferry</string>
+    <string>clash</string>
+    <string>clashmeta</string>
+    <string>mihomo</string>
+    <string>sing-box</string>
+    <string>hiddify</string>
+    <string>v2rayng</string>
+    <string>sub</string>
+    <string>vless</string>
+    <string>vmess</string>
+    <string>trojan</string>
+    <string>ss</string>
+    <string>ssr</string>
+    <string>hysteria2</string>
+    <string>hy2</string>
+    <string>tuic</string>
+    <string>anytls</string>
+  </array>
+</dict></array>
+<key>NSHighResolutionCapable</key><true/>
+<key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+<key>CFBundleLocalizations</key><array><string>zh_CN</string></array>
+<key>LSEnvironment</key>
+<dict>
+  <key>MallocSpaceEfficient</key><string>1</string>
+  <key>MallocLargeCache</key><string>0</string>
+</dict>

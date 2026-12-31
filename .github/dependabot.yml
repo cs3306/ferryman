@@ -1,0 +1,9 @@
+# 内核出了新版就自动提一个更新请求
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /kernel
+    schedule: { interval: daily }
+    allow:
+      - dependency-name: github.com/xtls/xray-core
+      - dependency-name: github.com/metacubex/mihomo

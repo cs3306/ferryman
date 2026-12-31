@@ -1,0 +1,19 @@
+FreeFerry 是自由软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布，不附带任何担保。
+
+用到的开源作品：
+
+Xray-core（MPL-2.0）
+mihomo（GPL-3.0）
+AndroidLibXrayLite（LGPL-3.0）
+yaml（Apache-2.0）
+domain-list-community（MIT）© V2Ray
+v2fly geoip（CC BY-SA 4.0）
+Compose Multiplatform、Kotlin、AndroidX（Apache-2.0）
+ZXing（Apache-2.0）
+Skiko（Apache-2.0）、Skia（BSD-3-Clause），仅电脑版
+Eclipse Temurin、JetBrains Runtime（GPL-2.0，带 Classpath 例外），仅电脑版
+circle-flags（MIT）© HatScripts
+Inter（SIL OFL 1.1）© The Inter Project Authors
+思源黑体（SIL OFL 1.1）© Adobe
+
+各作品的许可证全文在源代码的 licenses 目录里。

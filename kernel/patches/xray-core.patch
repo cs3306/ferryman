@@ -1,0 +1,52 @@
+--- a/common/buf/writer.go
++++ b/common/buf/writer.go
+@@ -18,6 +18,15 @@
+ 	cache   [][]byte
+ }
+ 
++// BufferedWriter 刷新首包时调用 Write，也要计入出口流量。
++func (w *BufferToBytesWriter) Write(p []byte) (int, error) {
++	n, err := w.Writer.Write(p)
++	if w.counter != nil {
++		w.counter.Add(int64(n))
++	}
++	return n, err
++}
++
+ // WriteMultiBuffer implements Writer. This method takes ownership of the given buffer.
+ func (w *BufferToBytesWriter) WriteMultiBuffer(mb MultiBuffer) error {
+ 	defer ReleaseMulti(mb)
+--- a/common/platform/filesystem/file.go
++++ b/common/platform/filesystem/file.go
+@@ -27,7 +27,7 @@
+ 	return buf.ReadAllToBytes(reader)
+ }
+ 
+-func OpenAsset(file string) (io.ReadCloser, int64, error) {
++var OpenAsset = func(file string) (io.ReadCloser, int64, error) {
+ 	path, info, err := getAssetFileLocation(file)
+ 	if err != nil {
+ 		return nil, 0, err
+--- a/proxy/tun/stack.go
++++ b/proxy/tun/stack.go
+@@ -13,6 +13,7 @@
+ 	"sync/atomic"
+ 	"time"
+ 
++	"github.com/xtls/xray-core/app/proxyman/inbound"
+ 	"github.com/xtls/xray-core/common/buf"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/net"
+@@ -176,6 +177,12 @@
+ 	s.mu.Unlock()
+ 	if !closed {
+ 		errors.LogErrorInner(s.ctx, err, "[tun] failed to read a packet, no more are read")
++		// 读循环退出后通知入口所有者，避免会话继续显示已连接。
++		if h := inbound.FromContext(s.ctx); h != nil {
++			if _, ok := h.Proxy.(*Handler); ok {
++				h.Close()
++			}
++		}
+ 	}
+ }
+ 
