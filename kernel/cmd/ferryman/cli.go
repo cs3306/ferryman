@@ -38,11 +38,11 @@ func (c *client) call(method, path string, in any, out any) error {
 		b, _ := json.Marshal(in)
 		body = bytes.NewReader(b)
 	}
-	req, _ := http.NewRequest(method, "http://freeferry"+path, body)
+	req, _ := http.NewRequest(method, "http://ferryman"+path, body)
 	req.Header.Set("X-FF", "1")
 	res, err := c.http.Do(req)
 	if err != nil {
-		return errors.New("连不上主程序，先运行 freeferry-linux serve")
+		return errors.New("连不上主程序，先运行 ferryman serve")
 	}
 	defer res.Body.Close()
 	b, _ := io.ReadAll(io.LimitReader(res.Body, 32<<20))

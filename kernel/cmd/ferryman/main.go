@@ -1,6 +1,6 @@
 //go:build linux
 
-// freeferry-linux 是 FreeFerry 的 Linux 版：一个常驻程序，带本机网页界面和命令行。
+// ferryman 是基于 FreeFerry（GPL-3.0）的 Linux 版：一个常驻程序，带本机网页界面和命令行。
 package main
 
 import (
@@ -18,7 +18,7 @@ import (
 
 func socketPath(dir string) string {
 	if rt := os.Getenv("XDG_RUNTIME_DIR"); rt != "" {
-		d := filepath.Join(rt, "freeferry")
+		d := filepath.Join(rt, "ferryman")
 		if err := os.MkdirAll(d, 0o700); err == nil {
 			return filepath.Join(d, "ctl.sock")
 		}
@@ -64,7 +64,7 @@ func serve(args []string) error {
 	sock := socketPath(dir)
 	if c, err := net.DialTimeout("unix", sock, time.Second); err == nil {
 		c.Close()
-		return errors.New("已经有一个 freeferry-linux 在运行了")
+		return errors.New("已经有一个 ferryman 在运行了")
 	}
 	os.Remove(sock)
 	eng := newEngine(dir)
@@ -80,7 +80,7 @@ func serve(args []string) error {
 	st := store.snapshot().Settings
 	tl, err := net.Listen("tcp", st.Web)
 	if err != nil {
-		return fmt.Errorf("网页端口 %s 用不了（%v）。可以先运行 freeferry-linux set web 127.0.0.1:别的端口", st.Web, err)
+		return fmt.Errorf("网页端口 %s 用不了（%v）。可以先运行 ferryman set web 127.0.0.1:别的端口", st.Web, err)
 	}
 	h := app.handler()
 	servers := []*http.Server{
@@ -89,7 +89,7 @@ func serve(args []string) error {
 	}
 	go servers[0].Serve(tl)
 	go servers[1].Serve(ul)
-	fmt.Printf("FreeFerry Linux 已启动\n网页：http://%s/  （运行 freeferry-linux open 会带上令牌打开）\n", st.Web)
+	fmt.Printf("Ferryman 已启动\n网页：http://%s/  （运行 ferryman open 会带上令牌打开）\n", st.Web)
 
 	if autostart {
 		d := store.snapshot()
@@ -114,7 +114,7 @@ func serve(args []string) error {
 	return nil
 }
 
-const usage = `freeferry-linux：FreeFerry 的 Linux 版（本机网页 + 命令行）
+const usage = `ferryman：基于 FreeFerry 的 Linux 版代理客户端（本机网页 + 命令行）
 
   serve [--start]        运行主程序（--start：启动时自动连接上次选中的节点）
   open                   用浏览器打开网页界面（带令牌）
@@ -130,5 +130,5 @@ const usage = `freeferry-linux：FreeFerry 的 Linux 版（本机网页 + 命令
   set <项> <值>          改设置，值写 "" 表示恢复默认；项见 get 的输出
   env                    打印让终端程序走代理的环境变量命令
 
-节点的逐项修改在网页里做。设置和节点保存在 ~/.config/freeferry/，权限 0600。
+节点的逐项修改在网页里做。设置和节点保存在 ~/.config/ferryman/，权限 0600。
 `

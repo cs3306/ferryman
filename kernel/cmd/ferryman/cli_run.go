@@ -148,7 +148,7 @@ func cli(cmd string, args []string) error {
 		}
 		fmt.Println(u)
 	default:
-		return fmt.Errorf("不认识的命令 %q，运行 freeferry-linux help 看用法", cmd)
+		return fmt.Errorf("不认识的命令 %q，运行 ferryman help 看用法", cmd)
 	}
 	return nil
 }

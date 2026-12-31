@@ -1,3 +1,6 @@
+> **这是 [FreeFerry](https://github.com/freeferry/freeferry-proxy) 的非官方 fork（Ferryman）**，按 GPL-3.0 发布，与 FreeFerry 作者没有从属关系。
+> 在上游基础上新增了 **Linux 版**，见 [linux/README.md](linux/README.md)。下面的安卓、电视、Mac、Windows 下载链接和说明是上游原版的，指向上游的发布页。
+
 # FreeFerry
 
 **开源、自由、用爱发电的代理客户端。让更多的人连接到世界。**

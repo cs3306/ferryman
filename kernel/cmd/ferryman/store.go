@@ -33,7 +33,7 @@ func defaults() Settings {
 	return Settings{
 		Port: 7890, Web: "127.0.0.1:9099", BypassChina: false, SystemProxy: true,
 		ProbeURLs: []string{"https://www.gstatic.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace"},
-		UserAgent: "FreeFerry-Linux",
+		UserAgent: "Ferryman",
 	}
 }
 
@@ -81,7 +81,7 @@ func configDir() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "freeferry"), nil
+	return filepath.Join(base, "ferryman"), nil
 }
 
 func openStore(dir string) (*Store, error) {

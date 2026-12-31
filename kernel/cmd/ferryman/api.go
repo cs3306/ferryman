@@ -87,7 +87,7 @@ func (a *App) guard(web bool, h http.Handler) http.Handler {
 			}
 			c, _ := r.Cookie("ff")
 			if c == nil || subtle.ConstantTimeCompare([]byte(c.Value), []byte(a.token)) != 1 {
-				http.Error(w, "需要令牌：运行 freeferry-linux open 打开网页，令牌存在 ~/.config/freeferry/token", http.StatusUnauthorized)
+				http.Error(w, "需要令牌：运行 ferryman open 打开网页，令牌存在 ~/.config/ferryman/token", http.StatusUnauthorized)
 				return
 			}
 		}
