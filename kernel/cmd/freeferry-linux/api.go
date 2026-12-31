@@ -111,6 +111,7 @@ func (a *App) handler() http.Handler {
 	mux := http.NewServeMux()
 	sub, _ := fs.Sub(webFiles, "web")
 	mux.Handle("GET /", http.FileServerFS(sub))
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNoContent) })
 	mux.HandleFunc("GET /api/state", a.state)
 	mux.HandleFunc("PUT /api/settings", a.putSettings)
 	mux.HandleFunc("POST /api/start", a.start)

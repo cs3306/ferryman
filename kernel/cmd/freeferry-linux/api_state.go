@@ -24,6 +24,9 @@ type nodeRow struct {
 
 func (a *App) state(w http.ResponseWriter, r *http.Request) {
 	d := a.store.snapshot()
+	if d.Subs == nil {
+		d.Subs = []Sub{}
+	}
 	rows := make([]nodeRow, 0, len(d.Nodes))
 	for _, n := range d.Nodes {
 		srv, port := summary(n)

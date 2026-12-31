@@ -20,7 +20,7 @@ async function act(f) { try { await f(); } catch (e) { toast(e.message); } }
 const fmtBytes = n => { for (const u of ['B', 'KB', 'MB', 'GB']) { if (n < 1024) return n.toFixed(1) + u; n /= 1024; } return n.toFixed(1) + 'TB'; };
 const delayText = ms => ms === -2 ? '被拒绝' : ms < 0 ? '不通' : ms + 'ms';
 
-async function load() { S = await api('GET', '/api/state'); render(); }
+async function load() { S = await api('GET', '/api/state'); S.subs = S.subs || []; S.nodes = S.nodes || []; render(); }
 function render() {
   const st = S.status, sel = S.nodes.find(n => n.id === (st.running ? st.nodeId : S.settings.selected));
   $('dot').className = 'dot' + (st.running ? ' on' : '');
@@ -38,7 +38,7 @@ function render() {
       h('td', {}, h('span', { class: 'tag' }, n.protocol)),
       h('td', { class: 'mut' }, n.server ? `${n.server}:${n.port}` : ''),
       h('td', {}, n.id in delays ? delayText(delays[n.id]) : ''),
-      h('td', {}, h('button', { onclick: () => testNodes([n.id]) }, '测'), ' ', h('button', { onclick: () => editNode(n.id) }, '编辑'), ' ', h('button', { class: 'bad', onclick: () => act(async () => { if (confirm('删除节点 ' + n.name + '？')) { await api('DELETE', '/api/nodes/' + n.id); await load(); } }) }, '删'))));
+      h('td', {}, h('button', { onclick: () => act(async () => { await api('POST', '/api/start', { node: n.id }); await load(); }) }, '连接'), ' ', h('button', { onclick: () => testNodes([n.id]) }, '测'), ' ', h('button', { onclick: () => editNode(n.id) }, '编辑'), ' ', h('button', { class: 'bad', onclick: () => act(async () => { if (confirm('删除节点 ' + n.name + '？')) { await api('DELETE', '/api/nodes/' + n.id); await load(); } }) }, '删'))));
   }
   const sb = $('subs'); sb.replaceChildren();
   for (const s of S.subs) {
