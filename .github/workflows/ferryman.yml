@@ -1,0 +1,42 @@
+# Ferryman（Linux 版）的检查和发布：
+# 推送到 linux-enhanced 时跑测试、编译、打 deb；linux/build-deb.sh 里的 version 是新的，就自动发一个同名 Release 并附上 deb。
+# 用的是 GitHub 自带的 GITHUB_TOKEN，不需要任何额外密钥。
+name: ferryman
+on:
+  push:
+    branches: [linux-enhanced]
+    paths: ['kernel/**', 'linux/**', '.github/workflows/ferryman.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kernel/go.mod
+          cache-dependency-path: kernel/go.sum
+      - name: 测试
+        run: sh kernel/build.sh test
+      - name: 漏洞检查（只提示，不拦发布）
+        continue-on-error: true
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          cd kernel && "$(go env GOPATH)/bin/govulncheck" ./...
+      - name: 编译并打包
+        run: |
+          sh kernel/build.sh linux
+          sh linux/build-deb.sh amd64
+      - name: 发布 Release（版本号是新的才发）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^version=//p' linux/build-deb.sh)
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "v$v 已经发布过，跳过"
+          else
+            gh release create "v$v" out/ferryman_${v}_amd64.deb \
+              --title "Ferryman $v" --target "$GITHUB_SHA" --notes-file linux/RELEASE_NOTES.md
+          fi
